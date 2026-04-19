@@ -1,109 +1,132 @@
-# Curso Especialista JDBC
+# JDBC Fundamentals
 
-Seja bem-vindo ao curso **Especialista JDBC**! Neste curso, você aprenderá desde os conceitos fundamentais de acesso a banco de dados com JDBC até práticas mais avançadas, como pooling de conexões, transações e manipulação de exceções.
-
-## Conteúdo do Curso
-
-### Introdução
-- O que é JDBC?
-- Arquitetura e funcionamento do JDBC
-- Quando e por que utilizar JDBC?
-
-### Preparando o Ambiente
-- Instalando o JDK
-- Instalando e configurando o MySQL ou PostgreSQL
-- Instalando drivers JDBC
-- Configurando o projeto Java na IDE
-- Conectando o Java a um banco de dados
-
-### Conceitos Fundamentais
-- O que é uma conexão (`Connection`)?
-- Entendendo `Statement` e `PreparedStatement`
-- Diferença entre `Statement`, `PreparedStatement` e `CallableStatement`
-- Execução de comandos SQL no Java
-- Lidando com Result Sets (`ResultSet`)
-
-### Operações CRUD com JDBC
-- Inserindo dados no banco
-- Consultando dados
-- Atualizando registros
-- Removendo registros
-- Lidando com parâmetros no `PreparedStatement`
-- Boas práticas de uso de Statements
-
-### Trabalhando com ResultSet
-- Navegação no ResultSet
-- Mapeando ResultSet para Objetos (DAO)
-- Tratamento de tipos (String, Int, Date, Double, etc.)
-- Lidando com resultados vazios
-
-### Gerenciamento de Transações
-- O que é uma transação?
-- Commit e rollback manual
-- Desabilitando o autoCommit
-- Tratamento de erros em transações
-- Salvando múltiplos registros com controle transacional
-
-### Tratamento de Erros e Exceções
-- Lidando com `SQLException`
-- Analisando códigos e mensagens de erro
-- Implementando tratamento robusto
-- Gerenciamento de exceções encadeadas
-- Uso de `try-with-resources` para fechar conexões automaticamente
-
-### Pool de Conexões
-- O que é um pool de conexões?
-- Por que usar?
-- Configurando HikariCP no projeto
-- Comparativo entre HikariCP, Apache DBCP e C3P0
-- Implementação de pool de conexões no JDBC puro
-
-### Operações Avançadas
-- Executando Stored Procedures com `CallableStatement`
-- Trabalhando com parâmetros IN, OUT e INOUT
-- Manipulando dados binários (imagens, arquivos) com `BLOB` e `CLOB`
-- Lidando com datas e timestamps
-- Uso de batch para inserções em massa
-- Como obter chave gerada automaticamente (`getGeneratedKeys`)
-
-### Segurança no JDBC
-- Protegendo contra SQL Injection
-- Boas práticas com PreparedStatements
-- Cuidados com logs sensíveis
-- Criptografia de dados no banco (visão geral)
-
-### Padrões de Projeto com JDBC
-- Implementando o padrão DAO (Data Access Object)
-- Organização da camada de persistência
-- Separação de responsabilidades
-- Criação de uma factory de conexões
-
-### Boas Práticas e Performance
-- Reaproveitamento de conexões
-- Quando e como usar batch
-- Indexação no banco de dados
-- Cuidados com ResultSet aberto
-- Monitoramento e profiling de queries
-
-### Integração com Aplicações Java
-- Uso de JDBC em aplicações desktop
-- Uso de JDBC em aplicações web (servlets, JSP, Spring)
-- Integração com frameworks ORM (Hibernate, JPA)
-- Quando usar JDBC puro vs. ORM
-
-### Trabalhando com Multibanco
-- Uso de múltiplos drivers
-- Suporte a diferentes bancos (MySQL, PostgreSQL, Oracle, SQL Server)
-- Abstraindo conexões para múltiplos bancos
-
-### Conclusão
-- Revisão dos tópicos
-- Próximos passos na jornada de banco de dados com Java
-- Dicas para aprofundamento (JPA, Hibernate, Spring Data, etc.)
+> Projeto de aprendizado para dominar JDBC (Java Database Connectivity), desde conexoes basicas ate operacoes avanzadas com seguranca, transacoes e pooling de conexoes.
 
 ---
 
-## Sobre o Curso
-Este é um curso completo, do básico ao avançado, para quem deseja dominar **JDBC**, o padrão de acesso a banco de dados do Java, aprendendo desde conexões simples até operações avançadas com segurança, transações e pooling de conexões.
+## Sobre o Projeto
+
+Projeto didatico para aprendizado de JDBC (Java Database Connectivity), abordando desde conceitos fundamentais de acesso a banco de dados ate praticas avanzadas como gerenciamento de conexoes, transacoes e tratamento de excecoes. Implementa operacoes CRUD basicas utilizando MySQL.
+
+**Exemplo:**
+> Aplicacao Java standalone que demonstra conexao com banco de dados MySQL utilizando JDBC puro, sem frameworks ORM, mostrando o funcionamento interno do driver JDBC e boas praticas de manipulacao de conexoes, statements e result sets.
 
 ---
+
+## Stack & Arquitetura
+
+| Camada        | Tecnologia                          |
+|---------------|--------------------------------------|
+| Runtime       | Java 11+                             |
+| Banco de dados| MySQL 8.0+                           |
+| Driver JDBC   | MySQL Connector/J                   |
+| Build         | javac (compilacao manual)            |
+
+> Padrao: JDBC puro semabstracoes de frameworks, focado em aprendizado do protocolo JDBC.
+
+---
+
+## Estrutura de Pastas
+
+```
+src/
+├── ConnectionFactory.java     # Factory para criacao de conexoes JDBC
+├── TestConnection.java        # Teste de conexao e SELECT basico
+├── TestaInsercao.java        # Operacao INSERT com getGeneratedKeys
+└── TestaRemocao.java         # Operacao DELETE
+
+lib/
+└── mysql-connector-java.jar  # Driver JDBC do MySQL
+```
+
+---
+
+## Como Rodar Localmente
+
+### Pre-requisitos
+
+- JDK 11+
+- MySQL 8.0+ instalado e configurado
+- Driver MySQL Connector/J na pasta lib/
+
+### Setup
+
+```bash
+# 1. Compile os arquivos Java
+javac -d . -cp lib/mysql-connector-java.jar src/*.java
+
+# 2. Configure o banco de dados MySQL
+# Crie o banco de dados 'loja_virtual' e a tabela 'PRODUTO'
+
+# 3. Execute os testes
+java -cp .:lib/mysql-connector-java.jar TestConnection
+java -cp .:lib/mysql-connector-java.jar TestaInsercao
+java -cp .:lib/mysql-connector-java.jar TestaRemocao
+```
+
+> O banco de dados deve estar configurado com: usuario 'root', senha 'root', banco 'loja_virtual'.
+
+---
+
+## Testes
+
+Os "testes" sao classes Java executaveis que demonstram funcionalidades:
+
+```bash
+# Teste de conexao e leitura
+java -cp .:lib/mysql-connector-java.jar TestConnection
+
+# Teste de insercao
+java -cp .:lib/mysql-connector-java.jar TestaInsercao
+
+# Teste de remocao
+java -cp .:lib/mysql-connector-java.jar TestaRemocao
+```
+
+---
+
+## Operacoes Implementadas
+
+| Operacao | Arquivo | Descricao |
+|----------|---------|-----------|
+| Conexao | `ConnectionFactory.java` | Factory que cria conexoes MySQL via DriverManager |
+| SELECT | `TestConnection.java` | Consulta produtos com Statement e ResultSet |
+| INSERT | `TestaInsercao.java` | Insere produto e obtem ID gerado |
+| DELETE | `TestaRemocao.java` | Remove registros e retorna linhas afetadas |
+
+---
+
+## Documentacao Tecnica
+
+| Documento                                         | Descricao                                    |
+|---------------------------------------------------|----------------------------------------------|
+| [Fluxos de Funcionalidades](./docs/system-feature-flows.md) | Fluxo interno de cada operacao JDBC |
+| [Backlog](./backlog.md)                           | Status de desenvolvimento do projeto         |
+
+---
+
+## Status do Projeto
+
+```
+[x] Conexao basica com banco de dados
+[x] Operacao SELECT (read)
+[x] Operacao INSERT (create)
+[x] Operacao DELETE (delete)
+[ ] Operacao UPDATE (update)
+[ ] PreparedStatement (seguranca contra SQL Injection)
+[ ] Transacoes (commit/rollback)
+[ ] Pool de conexoes com HikariCP
+[ ] Padrao DAO para abstracao
+```
+
+---
+
+## Licenca
+
+Distribuido sob a licenca MIT. Veja [LICENSE](./LICENSE) para mais informacoes.
+
+---
+
+<p align="center">
+  Feito para aprendizado de JDBC por @odevpedro
+</p>
