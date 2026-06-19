@@ -1,22 +1,9 @@
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
-
 public class TestaRemocao {
-    public static void main(String[] args) throws SQLException {
-        ConnectionFactory factory = new ConnectionFactory();
-        Connection connection = factory.recupaconexao();
+    public static void main(String[] args) {
+        ConnectionFactory factory = new DriverManagerConnectionFactory();
+        ProdutoDAO dao = new ProdutoDAO(factory);
 
-        Statement stm = connection.createStatement();
-        stm.execute("DELETE FROM PRODUTO WHERE ID > 2");
-
-        //quantas linhas foram modificadas após o statement
-
-        Integer linhasModificadas = stm.getUpdateCount();
-        System.out.println("Quantidade de linhas que foram modificadas: " + linhasModificadas);
-
-
+        int linhas = dao.deletarComWhere("ID > ?", 5);
+        System.out.println("Linhas removidas (ID > 5): " + linhas);
     }
-
-
 }

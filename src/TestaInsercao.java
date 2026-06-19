@@ -1,20 +1,12 @@
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-
 public class TestaInsercao {
-    public static void main(String[] args) throws SQLException {
-        ConnectionFactory factory = new ConnectionFactory();
-        Connection connection = factory.recupaconexao();
+    public static void main(String[] args) {
+        ConnectionFactory factory = new DriverManagerConnectionFactory();
+        ProdutoDAO dao = new ProdutoDAO(factory);
 
-        Statement stm = connection.createStatement();
-        stm.execute("INSERT INTO PRODUTO (nome, descricao) VALUES ('Mouse', 'Mouse sem fio')",
-                Statement.RETURN_GENERATED_KEYS);
-        ResultSet resultSet = stm.getGeneratedKeys();
-        while (resultSet.next()){
-            Integer id = resultSet.getInt(1);
-            System.out.println("O id criado foi: " + id);
-        }
+        Produto p1 = dao.salvar(new Produto("Teclado Mecanico", "Teclado RGB Cherry MX"));
+        System.out.println("Inserido: " + p1);
+
+        Produto p2 = dao.salvar(new Produto("Monitor 4K", "Monitor 27 polegadas 4K IPS"));
+        System.out.println("Inserido: " + p2);
     }
 }

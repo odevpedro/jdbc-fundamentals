@@ -1,15 +1,12 @@
 # JDBC Fundamentals
 
-> Projeto de aprendizado para dominar JDBC (Java Database Connectivity), desde conexoes basicas ate operacoes avanzadas com seguranca, transacoes e pooling de conexoes.
+> Projeto de aprendizado para dominar JDBC (Java Database Connectivity), com implementacao progressiva: conexao, operacoes CRUD, PreparedStatement, transacoes, pooling e boas praticas.
 
 ---
 
 ## Sobre o Projeto
 
-Projeto didatico para aprendizado de JDBC (Java Database Connectivity), abordando desde conceitos fundamentais de acesso a banco de dados ate praticas avanzadas como gerenciamento de conexoes, transacoes e tratamento de excecoes. Implementa operacoes CRUD basicas utilizando MySQL.
-
-**Exemplo:**
-> Aplicacao Java standalone que demonstra conexao com banco de dados MySQL utilizando JDBC puro, sem frameworks ORM, mostrando o funcionamento interno do driver JDBC e boas praticas de manipulacao de conexoes, statements e result sets.
+Projeto didatico para aprendizado de JDBC (Java Database Connectivity), abordando desde conceitos fundamentais ate topicos avancados: CRUD completo, PreparedStatement, transacoes com commit/rollback/savepoints, batch operations, CallableStatement, BLOB/CLOB, datas, pool de conexoes com HikariCP e padrao DAO.
 
 ---
 
@@ -19,10 +16,11 @@ Projeto didatico para aprendizado de JDBC (Java Database Connectivity), abordand
 |---------------|--------------------------------------|
 | Runtime       | Java 11+                             |
 | Banco de dados| MySQL 8.0+                           |
-| Driver JDBC   | MySQL Connector/J                   |
+| Driver JDBC   | MySQL Connector/J 8.0.28            |
+| Pool          | HikariCP 5.0.1                      |
 | Build         | javac (compilacao manual)            |
 
-> Padrao: JDBC puro semabstracoes de frameworks, focado em aprendizado do protocolo JDBC.
+> Padrao: JDBC puro sem frameworks ORM, focado em aprendizado do protocolo JDBC.
 
 ---
 
@@ -30,13 +28,29 @@ Projeto didatico para aprendizado de JDBC (Java Database Connectivity), abordand
 
 ```
 src/
-├── ConnectionFactory.java     # Factory para criacao de conexoes JDBC
-├── TestConnection.java        # Teste de conexao e SELECT basico
-├── TestaInsercao.java        # Operacao INSERT com getGeneratedKeys
-└── TestaRemocao.java         # Operacao DELETE
+├── ConnectionFactory.java           # Interface para criacao de conexoes
+├── DatabaseConfig.java              # Configuracao multi-banco (MySQL, etc)
+├── DriverManagerConnectionFactory.java # Factory via DriverManager
+├── HikariConnectionFactory.java     # Factory via HikariCP pool
+├── Produto.java                     # Entidade/Model
+├── ProdutoDAO.java                  # DAO com CRUD completo
+├── TestConnection.java              # SELECT com filtros (WHERE/ORDER BY)
+├── TestaInsercao.java               # INSERT
+├── TestaAtualizacao.java            # UPDATE
+├── TestaRemocao.java                # DELETE
+├── TestaTransacao.java              # Transacoes + Savepoints
+├── TestaBatch.java                  # Batch operations
+├── TestaProcedure.java              # Stored Procedures
+├── TestaBlob.java                   # BLOB/CLOB
+├── TestaDatas.java                  # Datas e timestamps
+├── TestaPool.java                   # Pool HikariCP
+└── TestaMultibanco.java             # Abstracao multi-banco
 
 lib/
-└── mysql-connector-java.jar  # Driver JDBC do MySQL
+├── mysql-connector-java-8.0.28.jar  # Driver JDBC do MySQL
+├── HikariCP-5.0.1.jar               # Pool de conexoes
+├── slf4j-api-2.0.9.jar              # Logging (dependencia HikariCP)
+└── slf4j-simple-2.0.9.jar           # Logging console (dependencia HikariCP)
 ```
 
 ---
@@ -53,46 +67,42 @@ lib/
 
 ```bash
 # 1. Compile os arquivos Java
-javac -d . -cp lib/mysql-connector-java.jar src/*.java
+javac -d . -cp "lib/mysql-connector-java-8.0.28.jar:lib/HikariCP-5.0.1.jar:lib/slf4j-api-2.0.9.jar:lib/slf4j-simple-2.0.9.jar" src/*.java
 
 # 2. Configure o banco de dados MySQL
 # Crie o banco de dados 'loja_virtual' e a tabela 'PRODUTO'
+# CREATE TABLE PRODUTO (ID INT AUTO_INCREMENT PRIMARY KEY, NOME VARCHAR(255), DESCRICAO VARCHAR(255));
 
 # 3. Execute os testes
-java -cp .:lib/mysql-connector-java.jar TestConnection
-java -cp .:lib/mysql-connector-java.jar TestaInsercao
-java -cp .:lib/mysql-connector-java.jar TestaRemocao
+java -cp ".:lib/mysql-connector-java-8.0.28.jar:lib/HikariCP-5.0.1.jar:lib/slf4j-api-2.0.9.jar:lib/slf4j-simple-2.0.9.jar" TestConnection
+java -cp ".:lib/mysql-connector-java-8.0.28.jar:lib/HikariCP-5.0.1.jar:lib/slf4j-api-2.0.9.jar:lib/slf4j-simple-2.0.9.jar" TestaInsercao
 ```
 
 > O banco de dados deve estar configurado com: usuario 'root', senha 'root', banco 'loja_virtual'.
 
 ---
 
-## Testes
-
-Os "testes" sao classes Java executaveis que demonstram funcionalidades:
-
-```bash
-# Teste de conexao e leitura
-java -cp .:lib/mysql-connector-java.jar TestConnection
-
-# Teste de insercao
-java -cp .:lib/mysql-connector-java.jar TestaInsercao
-
-# Teste de remocao
-java -cp .:lib/mysql-connector-java.jar TestaRemocao
-```
-
----
-
 ## Operacoes Implementadas
 
-| Operacao | Arquivo | Descricao |
-|----------|---------|-----------|
-| Conexao | `ConnectionFactory.java` | Factory que cria conexoes MySQL via DriverManager |
-| SELECT | `TestConnection.java` | Consulta produtos com Statement e ResultSet |
-| INSERT | `TestaInsercao.java` | Insere produto e obtem ID gerado |
-| DELETE | `TestaRemocao.java` | Remove registros e retorna linhas afetadas |
+| Operacao        | Arquivo                          | Descricao                                              |
+|-----------------|----------------------------------|--------------------------------------------------------|
+| Factory (interface) | `ConnectionFactory.java`     | Interface para criacao de conexoes                    |
+| Factory (DriverManager) | `DriverManagerConnectionFactory.java` | Conexao via DriverManager                   |
+| Pool (HikariCP) | `HikariConnectionFactory.java`   | Pool de conexoes com HikariCP                         |
+| Multi-banco     | `DatabaseConfig.java`            | Abstracao para configuracao de diferentes bancos      |
+| Model           | `Produto.java`                   | Entidade Produto                                      |
+| DAO             | `ProdutoDAO.java`                | CRUD completo com PreparedStatement                   |
+| SELECT          | `TestConnection.java`            | Consulta com filtros WHERE e busca por ID             |
+| INSERT          | `TestaInsercao.java`             | Insere produto com PreparedStatement                  |
+| UPDATE          | `TestaAtualizacao.java`          | Atualiza registro existente                           |
+| DELETE          | `TestaRemocao.java`              | Remove registros com WHERE generico                   |
+| Transacoes      | `TestaTransacao.java`            | Commit, rollback e savepoints                         |
+| Batch           | `TestaBatch.java`                | Insercao em lote com batch operations                 |
+| Procedures      | `TestaProcedure.java`            | Execucao de Stored Procedures com CallableStatement   |
+| BLOB/CLOB       | `TestaBlob.java`                 | Armazenamento e leitura de dados binarios             |
+| Datas           | `TestaDatas.java`                | Manipulacao de Date, Time, Timestamp, LocalDate       |
+| Pool demo       | `TestaPool.java`                 | Demonstracao do pool HikariCP                         |
+| Multi-banco demo| `TestaMultibanco.java`           | Demonstracao de diferentes configs de banco           |
 
 ---
 
@@ -109,24 +119,31 @@ java -cp .:lib/mysql-connector-java.jar TestaRemocao
 
 ```
 [x] Conexao basica com banco de dados
-[x] Operacao SELECT (read)
+[x] Operacao SELECT com filtros
 [x] Operacao INSERT (create)
+[x] Operacao UPDATE (update)
 [x] Operacao DELETE (delete)
-[ ] Operacao UPDATE (update)
-[ ] PreparedStatement (seguranca contra SQL Injection)
-[ ] Transacoes (commit/rollback)
-[ ] Pool de conexoes com HikariCP
-[ ] Padrao DAO para abstracao
+[x] PreparedStatement (seguranca contra SQL Injection)
+[x] try-with-resources (gerenciamento automatico de recursos)
+[x] Transacoes (commit/rollback/savepoints)
+[x] Pool de conexoes com HikariCP
+[x] Padrao DAO para abstracao
+[x] Batch operations
+[x] CallableStatement (Stored Procedures)
+[x] BLOB/CLOB
+[x] Datas e timestamps
+[x] Factory com interface
+[x] Abstracao multi-banco
 ```
 
 ---
 
 ## Licenca
 
-Distribuido sob a licenca MIT. Veja [LICENSE](./LICENSE) para mais informacoes.
+Distribuido sob a licenca MIT.
 
 ---
 
 <p align="center">
-  Feito para aprendizado de JDBC por @odevpedro
+  Feito para aprendizado de JDBC
 </p>

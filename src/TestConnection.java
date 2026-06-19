@@ -1,32 +1,20 @@
-import java.sql.*;
 import java.util.List;
 
 public class TestConnection {
-    public static void main(String[] args) throws SQLException {
+    public static void main(String[] args) {
+        ConnectionFactory factory = new DriverManagerConnectionFactory();
+        ProdutoDAO dao = new ProdutoDAO(factory);
 
-        ConnectionFactory connectionFactory = new ConnectionFactory();
-        Connection connection = connectionFactory.recupaconexao();
+        System.out.println("=== Todos os produtos ===");
+        List<Produto> produtos = dao.listar();
+        produtos.forEach(System.out::println);
 
-        Statement stm =  connection.createStatement();
-        boolean resultado = stm.execute("SELECT ID, NOME, DESCRICAO FROM PRODUTO");
-        System.out.println(resultado);
+        System.out.println("\n=== Produtos com 'Mouse' no nome ===");
+        List<Produto> filtrados = dao.listar("NOME LIKE ?", "%Mouse%");
+        filtrados.forEach(System.out::println);
 
-        ResultSet rst = stm.getResultSet();
-        while(rst.next()) {
-            Integer id = rst.getInt("ID");
-            System.out.println(id);
-
-            String nome = rst.getString("NOME");
-            System.out.println(nome);
-
-            String descricacao = rst.getString("DESCRICAO");
-            System.out.println(descricacao);
-
-        }
-
-        connection.close();
-
-
-
+        System.out.println("\n=== Busca por ID 1 ===");
+        Produto p = dao.buscarPorId(1);
+        System.out.println(p != null ? p : "Nao encontrado");
     }
 }
