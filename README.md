@@ -67,15 +67,18 @@ lib/
 
 ```bash
 # 1. Compile os arquivos Java
-javac -d . -cp "lib/mysql-connector-java-8.0.28.jar:lib/HikariCP-5.0.1.jar:lib/slf4j-api-2.0.9.jar:lib/slf4j-simple-2.0.9.jar" src/*.java
+mkdir -p build/classes
+javac -encoding UTF-8 -d build/classes -cp 'lib/*' src/*.java
 
 # 2. Configure o banco de dados MySQL
 # Crie o banco de dados 'loja_virtual' e a tabela 'PRODUTO'
 # CREATE TABLE PRODUTO (ID INT AUTO_INCREMENT PRIMARY KEY, NOME VARCHAR(255), DESCRICAO VARCHAR(255));
 
-# 3. Execute os testes
-java -cp ".:lib/mysql-connector-java-8.0.28.jar:lib/HikariCP-5.0.1.jar:lib/slf4j-api-2.0.9.jar:lib/slf4j-simple-2.0.9.jar" TestConnection
-java -cp ".:lib/mysql-connector-java-8.0.28.jar:lib/HikariCP-5.0.1.jar:lib/slf4j-api-2.0.9.jar:lib/slf4j-simple-2.0.9.jar" TestaInsercao
+# 3. Execute os testes (Linux/macOS ou Git Bash no Windows)
+SEP=':'
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) SEP=';' ;; esac
+java -cp "build/classes${SEP}lib/*" TestConnection
+java -cp "build/classes${SEP}lib/*" TestaInsercao
 ```
 
 > O banco de dados deve estar configurado com: usuario 'root', senha 'root', banco 'loja_virtual'.
