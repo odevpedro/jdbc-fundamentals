@@ -28,7 +28,7 @@ public class ProdutoDAO {
     }
 
     public List<Produto> listar() {
-        return listar("ID, NOME, DESCRICAO", "", null);
+        return listar("");
     }
 
     public List<Produto> listar(String filtroWhere, Object... parametros) {
